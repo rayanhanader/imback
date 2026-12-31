@@ -54,6 +54,13 @@ imback init
 
 - **The session must open by itself.** macOS only allows that without FileVault: System Settings > Users & Groups > Automatically log in as. Anyone who takes the Mac then has your data. Do it for a trip, somewhere safe, and undo it after.
 - **It must stay awake.** [awake](https://github.com/rayanhanader/awake) does it, even with the lid closed, and `imback` can [turn it on](docs/configuration.md#before) after each start.
+- **It must not stay at the login window.** When the display of macOS crashes, the Mac goes back there without restarting, and automatic login does not apply. [unattended.sh](scripts/unattended.sh) restarts it when nobody logs in for 3 minutes, once an hour at most:
+
+  ```bash
+  curl -fsSLO https://raw.githubusercontent.com/rayanhanader/imback/main/scripts/unattended.sh
+  sudo bash unattended.sh on     # and off when you are back
+  ```
+
 - **Turn off automatic macOS updates**, so that it does not restart for nothing.
 - **Do a real restart**, and touch nothing. A setting that was never tried does not work.
 
@@ -62,7 +69,6 @@ imback init
 - **Ghostty is what we use every day.** Terminal is supported, but has been tried much less: rehearse, and [tell us](https://github.com/rayanhanader/imback/issues) what happens.
 - **A frozen Mac stays frozen.** It cannot press the power button.
 - **It cannot tell you that the Mac is off or offline**, only that it is back. For that, use a service that expects a sign of life, such as [Healthchecks](https://healthchecks.io).
-- **If macOS goes back to the login window without restarting**, automatic login does not apply, and nothing starts until someone logs in.
 - **The program is not notarized by Apple.** The script above works, but a copy downloaded with a browser is blocked by macOS.
 
 ## Updates
