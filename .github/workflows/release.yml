@@ -1,0 +1,39 @@
+# Builds the program for both kinds of Mac when a version is tagged, and publishes it.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: The tag, the program and the changelog have the same version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qx "version = \"$version\"" Cargo.toml
+          grep -q "^## $version - " CHANGELOG.md
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin && rustup default stable
+      - run: cargo test --locked
+      - run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+          mkdir dist
+          lipo -create -output dist/imback target/aarch64-apple-darwin/release/imback target/x86_64-apple-darwin/release/imback
+          scripts/sign.sh dist/imback
+          dist/imback --version
+          cp LICENSE dist/
+          cd dist && zip -q imback-macos.zip imback LICENSE && shasum -a 256 imback-macos.zip > imback-macos.zip.sha256
+        env:
+          SIGNING_P12: ${{ secrets.SIGNING_P12 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/imback-macos.zip dist/imback-macos.zip.sha256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

@@ -1,0 +1,26 @@
+# A Mac left at home, with Ghostty, awake and Erudi Phone:
+# https://github.com/rayanhanader/awake, https://github.com/erudi-app/erudi-phone
+
+[agent]
+name = "main"
+do_not_disturb = '''erudi-phone status | grep -q '"in_call":true' '''
+
+[terminal]
+app = "ghostty"
+
+[[before]]
+name = "awake"
+check = "awake status | grep -q 'awake ON'"
+run = "awake on"
+
+[notify]
+command = 'erudi-phone send --no-reply "$1"'
+ready = '''erudi-phone status | grep -q '"receiving":true' '''
+retry_codes = [1]
+
+[health]
+command = "erudi-phone check --json"
+
+[messages]
+after_start = "Check what was interrupted, find out why if you can, and carry on. When everything works again, tell me with erudi-phone send --no-reply."
+after_outage = "Check what was interrupted, and carry on. When everything works again, tell me with erudi-phone send --no-reply."

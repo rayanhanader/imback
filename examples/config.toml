@@ -1,0 +1,20 @@
+# imback: every setting is explained in docs/configuration.md
+
+[agent]
+# The name of the Claude Code session to bring back: `claude --name main`, or /rename in the session.
+name = "main"
+# model = "claude-sonnet-5-6"
+
+[terminal]
+app = "terminal"  # or "ghostty"
+
+# How to reach you. Without a command, it is a macOS notification, which you only see in front of the Mac.
+# "$1" is the message. An example with the ntfy app; choose a topic that nobody can guess:
+# [notify]
+# command = 'curl -fsS -d "$1" https://ntfy.sh/your-own-secret-topic'
+
+# Something to have running first, for example https://github.com/rayanhanader/awake:
+# [[before]]
+# name = "awake"
+# check = "awake status | grep -q 'awake ON'"
+# run = "awake on"
