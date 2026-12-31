@@ -28,5 +28,6 @@ These formats belong to Claude Code and can change without notice. Tested with v
 | [`outage.rs`](../src/outage.rs) | Tells an outage from sleep and from a line that hesitates |
 | [`claude.rs`](../src/claude.rs) | Reads the files of Claude Code |
 | [`mac.rs`](../src/mac.rs) | Processes, terminal, network, messages |
+| [`away.rs`](../src/away.rs), [`away.sh`](../src/scripts/away.sh) | `imback on` and `off`. The second is all that runs as administrator |
 | [`update.rs`](../src/update.rs) | New versions |
 | [`setup.rs`](../src/setup.rs) | Installation |

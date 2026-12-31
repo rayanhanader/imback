@@ -44,6 +44,7 @@ struct Fake {
     before_opened: usize,
     directly_works: bool,
     healthy_from: u64,
+    used: bool,
     /// Everything that happens, in order.
     story: Vec<String>,
 }
@@ -70,6 +71,7 @@ impl Default for Fake {
             before_opened: 0,
             directly_works: false,
             healthy_from: 0,
+            used: false,
             story: vec![],
         }
     }
@@ -163,6 +165,9 @@ impl System for Fake {
         }
         Ok(())
     }
+    fn used(&mut self) -> bool {
+        self.used
+    }
     fn health(&mut self) -> Result<(), String> {
         if self.time >= self.healthy_from { Ok(()) } else { Err("not connected".into()) }
     }
@@ -186,6 +191,13 @@ fn tells_the_owner_then_opens_the_agent() {
     assert_eq!((f.opened, f.told, f.before_opened), (1, 0, 1));
     assert_eq!(f.story[..2], ["sent I'm back: the Mac started at t7. Opening your agent.", "opened"]);
     assert_eq!(f.sent().len(), 1);
+}
+
+#[test]
+fn reminds_the_owner_that_filevault_is_no_longer_prepared() {
+    let mut f = Fake { used: true, ..Default::default() };
+    f.start(Some(7), 3600);
+    assert!(f.sent()[0].ends_with("Run imback on again, or the next restart will stop at FileVault."));
 }
 
 #[test]

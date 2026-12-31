@@ -1,3 +1,4 @@
+pub mod away;
 pub mod claude;
 pub mod config;
 pub mod mac;

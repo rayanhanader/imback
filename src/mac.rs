@@ -1,10 +1,11 @@
 //! The real Mac: processes, terminal, network, messages.
 use crate::{
+    away::{self, Away},
     claude::{self, Session},
     config::{App, Config},
     process::{output, run, shell},
     recovery::{MARK, System, deliver},
-    setup::Paths,
+    setup::{Paths, boot_id},
 };
 use std::{
     collections::HashMap,
@@ -152,6 +153,14 @@ impl Mac {
                 if runs { Ok("running".into()) } else { Err(format!("not running, starts with `{}`", b.run)) },
             );
         }
+        println!(
+            "         {}",
+            match away::state(&self.paths, &boot_id()) {
+                Away::Off => "imback on: no",
+                Away::Ready => "imback on: yes, ready for one restart",
+                Away::Used => "imback on: yes, but the Mac has started since. Run it again",
+            }
+        );
         line("Internet", if self.online() { Ok("reachable".into()) } else { Err("not reachable".into()) });
         if self.config.health.command.is_some() {
             line("health", self.health().map(|()| "ok".into()));
@@ -242,6 +251,9 @@ impl System for Mac {
         let mut child = quiet.spawn().map_err(|e| e.to_string())?;
         thread::spawn(move || child.wait());
         Ok(())
+    }
+    fn used(&mut self) -> bool {
+        away::state(&self.paths, &boot_id()) == Away::Used
     }
     fn health(&mut self) -> Result<(), String> {
         let Some(command) = &self.config.health.command else { return Ok(()) };

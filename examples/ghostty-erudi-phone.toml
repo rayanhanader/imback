@@ -12,6 +12,14 @@ app = "ghostty"
 name = "awake"
 check = "awake status | grep -q 'awake ON'"
 run = "awake on"
+stop = "awake off"
+
+[away]
+heartbeat = "https://hc-ping.com/your-own-address"
+
+[[away.require]]
+name = "remote desktop"
+check = "pgrep -x remoting_me2me_host"
 
 [notify]
 command = 'erudi-phone send --no-reply "$1"'

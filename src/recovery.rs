@@ -29,6 +29,8 @@ pub trait System {
     fn before_open(&mut self, i: usize) -> Result<(), String>;
     /// Without the terminal, as a fallback.
     fn before_run(&mut self, i: usize) -> Result<(), String>;
+    /// `imback on` was run, and the Mac has started since.
+    fn used(&mut self) -> bool;
     fn health(&mut self) -> Result<(), String>;
     /// Leaves as soon as it can, without delaying the rest.
     fn notify(&mut self, text: &str);
@@ -163,7 +165,11 @@ fn announce<S: System>(s: &mut S, c: &Config, event: &str) {
         true if c.agent.open.is_some() => &m.still_open,
         true => &m.waking,
     };
-    s.notify(&text.replace("{event}", event));
+    let mut text = text.replace("{event}", event);
+    if s.used() {
+        text = format!("{text} {}", m.used);
+    }
+    s.notify(&text);
 }
 
 /// When the Mac session opens. `started`: when the Mac did, None if only its session was opened again.

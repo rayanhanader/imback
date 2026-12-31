@@ -20,7 +20,7 @@ You leave a Mac at home with an agent that works while you are away. Then it run
 
 It does not stop at opening a tab. It reads the conversation until the model has **really answered**, never opens the same session twice, and never types while the agent is working, waiting for your choice, or while you are using its tab.
 
-It is about 1,400 lines of Rust, uses around 10 MB of memory, and has no telemetry.
+It is about 1,700 lines of Rust, uses around 10 MB of memory, and has no telemetry.
 
 ## Install
 
@@ -48,27 +48,31 @@ imback init
 
 </details>
 
-## Before you leave
+## Before you leave, and when you are back
 
-`imback` starts when your macOS session opens. For a Mac to come back with nobody in front of it:
+```bash
+imback on      # before you leave: asks for your password, gets the Mac ready, and tells you if it is
+imback off     # when you are back: puts everything back as it was
+```
 
-- **The session must open by itself.** macOS only allows that without FileVault: System Settings > Users & Groups > Automatically log in as. Anyone who takes the Mac then has your data. Do it for a trip, somewhere safe, and undo it after.
-- **It must stay awake.** [awake](https://github.com/rayanhanader/awake) does it, even with the lid closed, and `imback` can [turn it on](docs/configuration.md#before) after each start.
-- **It must not stay at the login window.** When the display of macOS crashes, the Mac goes back there without restarting, and automatic login does not apply. [unattended.sh](scripts/unattended.sh) restarts it when nobody logs in for 3 minutes, once an hour at most:
+A Mac with FileVault stops at each start until someone types the password, before Wi-Fi even works. `imback on` gives it the key **for its next start only**. It then gets past FileVault alone, joins the Wi-Fi and waits at the login window, where you type the password from your phone with a remote desktop. We tried it with [Chrome Remote Desktop](https://remotedesktop.google.com/access), from an iPhone, after holding the power button, after a crash of the display and after running out of memory.
 
-  ```bash
-  curl -fsSLO https://raw.githubusercontent.com/rayanhanader/imback/main/scripts/unattended.sh
-  sudo bash unattended.sh on     # and off when you are back
-  ```
+| | `on` | `off` |
+|---|---|---|
+| FileVault | Stays on. Ready for one restart | Stays on |
+| Automatic macOS updates | Off | As before |
+| [Your commands](docs/configuration.md#before), such as `awake` | Started | Stopped |
+| [Heartbeat](docs/configuration.md#away) | On: you get an alert when the Mac waits for its password, and when it is off or offline | Off |
 
-- **Turn off automatic macOS updates**, so that it does not restart for nothing.
-- **Do a real restart**, and touch nothing. A setting that was never tried does not work.
+It changes nothing else, and never writes your password anywhere. After each crash or restart, run `imback on` again: the message you receive reminds you.
+
+**While it is on, the Mac is a little less protected.** If someone takes it and starts it, it gets past FileVault to the login window, though not further without your password. So turn it on where you leave the Mac, not on the way there, and restart the Mac after `imback off`.
 
 ## What it cannot do
 
 - **Ghostty is what we use every day.** Terminal is supported, but has been tried much less: rehearse, and [tell us](https://github.com/rayanhanader/imback/issues) what happens.
 - **A frozen Mac stays frozen.** It cannot press the power button.
-- **It cannot tell you that the Mac is off or offline**, only that it is back. For that, use a service that expects a sign of life, such as [Healthchecks](https://healthchecks.io).
+- **It cannot tell you itself that the Mac is off or offline.** A service that expects a sign of life does, such as [Healthchecks](https://healthchecks.io), with the [heartbeat](docs/configuration.md#away).
 - **The program is not notarized by Apple.** The script above works, but a copy downloaded with a browser is blocked by macOS.
 
 ## Updates

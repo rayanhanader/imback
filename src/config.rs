@@ -18,6 +18,8 @@ pub struct Config {
     #[serde(default)]
     pub internet: Internet,
     #[serde(default)]
+    pub away: Away,
+    #[serde(default)]
     pub updates: Updates,
     #[serde(default)]
     pub messages: Messages,
@@ -73,6 +75,8 @@ pub struct Before {
     /// Success means that it is already running.
     pub check: String,
     pub run: String,
+    /// Run by `imback off`.
+    pub stop: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -112,6 +116,24 @@ impl Default for Internet {
     }
 }
 
+/// For `imback on`.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Away {
+    /// Address to call every five minutes. With "/fail" at the end, it says that the Mac waits for its password.
+    pub heartbeat: Option<String>,
+    /// What else has to work before you leave.
+    pub require: Vec<Require>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Require {
+    pub name: String,
+    /// Success means yes.
+    pub check: String,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Updates {
@@ -133,6 +155,8 @@ pub struct Messages {
     pub started: String,
     pub reopened: String,
     pub outage: String,
+    /// Added when the next start would stop at FileVault.
+    pub used: String,
     pub opening: String,
     pub waking: String,
     /// For another agent, which is not woken up.
@@ -151,6 +175,7 @@ impl Default for Messages {
             started: "the Mac started at {time}".into(),
             reopened: "the Mac session was opened again, without a restart".into(),
             outage: "the Internet was down from {from} to {to}".into(),
+            used: "Run imback on again, or the next restart will stop at FileVault.".into(),
             opening: "I'm back: {event}. Opening your agent.".into(),
             waking: "I'm back: {event}. Your agent is open, I am waking it up.".into(),
             still_open: "I'm back: {event}. Your agent is still open.".into(),
@@ -177,6 +202,11 @@ impl Config {
             |h: &String| h.rsplit_once(':').is_some_and(|(name, p)| !name.is_empty() && p.parse::<u16>().is_ok());
         if hosts.is_empty() || !hosts.iter().all(port) {
             return Err("[internet] `hosts` needs at least one address, with its port: \"example.com:443\"".into());
+        }
+        let plain =
+            |a: &String| a.starts_with("https://") && a.chars().all(|c| c.is_ascii_graphic() && c != '"' && c != '\\');
+        if !config.away.heartbeat.as_ref().is_none_or(plain) {
+            return Err("[away] `heartbeat` must be an https:// address".into());
         }
         match (&config.agent.open, &config.agent.running) {
             (None, None) if config.agent.name.is_empty() => {

@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-31
 
-- `scripts/unattended.sh`: restarts a Mac left alone that is stuck at the login window.
+- `imback on` and `imback off`: get the Mac ready to come back alone with FileVault on, and put everything back.
+- An alert when the Mac waits for its password.
 
 ## 0.1.0 - 2026-12-31
 

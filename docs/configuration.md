@@ -41,6 +41,7 @@ What has to run before the agent. It opens in a tab on the left, or without a te
 name = "awake"
 check = "awake status | grep -q 'awake ON'"   # succeeds when it already runs
 run = "awake on"
+stop = "awake off"   # optional, for `imback off`
 ```
 
 It is started after a start of the Mac, not after an outage: you may have stopped it on purpose.
@@ -68,6 +69,23 @@ It is started after a start of the Mac, not after an outage: you may have stoppe
 
 A Mac that sleeps is not an outage.
 
+## away
+
+For [`imback on`](../README.md#before-you-leave-and-when-you-are-back).
+
+```toml
+[away]
+heartbeat = "https://hc-ping.com/your-own-address"
+
+[[away.require]]
+name = "remote desktop"
+check = "pgrep -x remoting_me2me_host"   # succeeds when it works
+```
+
+`heartbeat` is called every five minutes while someone is logged in. When the Mac waits at the login window for a minute, the same address is called with `/fail` at the end, which is how [Healthchecks](https://healthchecks.io) sends an alert at once. When the Mac is off or offline, nothing is called, and the service notices by itself: with a period of 5 minutes and a grace time of 15, after about 20 minutes.
+
+Each `require` is checked by `imback on`, which says "Ready" only if all of them succeed.
+
 ## updates
 
 `automatic = false` turns updates off; `imback update` still works. By default, once a day, `imback` installs the latest release if it is signed with the same certificate as the one that runs, and accepts your settings. If the new one stops three times in its first five minutes, the previous one comes back. It never updates while the agent is still coming back. A program you built yourself is left alone.
@@ -83,7 +101,8 @@ time_format = "%H:%M"
 started = "the Mac started at {time}"
 reopened = "the Mac session was opened again, without a restart"
 outage = "the Internet was down from {from} to {to}"
-# To you.
+# To you. `used` is added when `imback on` has to be run again.
+used = "Run imback on again, or the next restart will stop at FileVault."
 opening = "I'm back: {event}. Opening your agent."
 waking = "I'm back: {event}. Your agent is open, I am waking it up."
 silent = "imback: your agent is open but does not answer. It may be waiting for a click. I keep trying."

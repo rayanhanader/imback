@@ -1,4 +1,5 @@
 use imback::{
+    away,
     config::Config,
     mac::{Mac, log},
     recovery::{Guard, System, after_start},
@@ -14,6 +15,8 @@ const HELP: &str =
   imback check       what it sees now; opens nothing, sends nothing
   imback install     start with your session, now and after each restart
   imback rehearse    do everything as after a start, without restarting
+  imback on          before you leave: get the Mac ready to come back alone, and say if it is
+  imback off         when you are back: put the settings of macOS back
   imback update      install the latest version; it also does it by itself, once a day
   imback uninstall   remove the program, keep the settings
   imback run         what the service runs
@@ -47,6 +50,8 @@ fn main() -> ExitCode {
             println!("Removed. Your settings are still in {}", paths.config.display());
             true
         }),
+        "on" => Config::read(&paths.config).and_then(|c| away::on(&paths, &c)),
+        "off" => Config::read(&paths.config).and_then(|c| away::off(&paths, &c)),
         "update" => update::update(&paths)
             .and_then(|new| {
                 println!("{}", new.as_ref().map_or("Up to date.".into(), |v| format!("imback {v} is installed.")));
